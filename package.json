@@ -1,0 +1,10 @@
+{
+  "name": "ytmysubs",
+  "version": "1.0.0",
+  "description": "Replace YouTube's Home with Subscriptions",
+  "author": "WentTheFox <mail@went.tf> (https://went.tf)",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/firefox-webext-browser": "^120.0.0"
+  }
+}
