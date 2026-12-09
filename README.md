@@ -3,9 +3,9 @@
 
 Sets the [Subscriptions](https://www.youtube.com/feed/subscriptions) page as your default homepage on YouTube by redirecting all requests at the browser level
 
-<p align="center"><a href="https://chrome.google.com/webstore/detail/replace-youtubes-home-wit/nfffnooajndeeejgejfkbphjocpkblog"><img src="https://storage.googleapis.com/chrome-gcs-uploader.appspot.com/image/WlD8wC6g8khYWPJUsQceQkhXSlv1/iNEddTyWiMfLSwFD6qGq.png" height="60" alt="Download YTMySubs from the Chrome Web Store"></a> <a href="https://addons.mozilla.org/en-US/firefox/addon/ytmysubs/"><img src="https://blog.mozilla.org/addons/files/2020/04/get-the-addon-fx-apr-2020.svg" height="60" alt="Download YTMySubs from Firefox Add-ons"></a></p>
+<p align="center"><a href="https://addons.mozilla.org/en-US/firefox/addon/ytmysubs/"><img src="https://blog.mozilla.org/addons/files/2020/04/get-the-addon-fx-apr-2020.svg" height="60" alt="Download YTMySubs from Firefox Add-ons"></a></p>
 
-<p align="center"><img alt="Download YTMySubs from the Chrome Web Store" src="https://img.shields.io/chrome-web-store/v/nfffnooajndeeejgejfkbphjocpkblog"> <img alt="Download YTMySubs from Firefox Add-ons" src="https://img.shields.io/amo/v/ytmysubs"></p>
+<p align="center"><img alt="Download YTMySubs from Firefox Add-ons" src="https://img.shields.io/amo/v/ytmysubs"></p>
 
 ## About
 
@@ -13,4 +13,4 @@ This small extension is meant to fix the missing setting that would allow avid u
 
 I used to maintain a userscript for this purpose, but due to YouTube's upcoming [Material redesign](https://www.reddit.com/r/google/comments/652obk/youtube_now_has_a_dark_mode_builtin/)'s use of [Polymer 2.0](https://www.polymer-project.org/) I simply couldn't work around their event handlers.
 
-The `package` folder contains the exact contents of the ZIP file I upload to the CWS with each update.
+The `package` folder contains the exact contents of the ZIP file uploaded with each update.
