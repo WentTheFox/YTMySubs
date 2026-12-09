@@ -30,19 +30,25 @@ const isNewHomePageNavigation = (requestBody) => {
     && requestBody.contents.twoColumnBrowseResultsRenderer.tabs[0].tabIdentifier === browseId;
 };
 
-// Blocking webRequets to capture navigation attempts
-ext.webRequest.onBeforeRequest.addListener(
-  details => {
-    if (details.method === 'GET') {
-      const returnValue = matchGetUrl(details.url);
-      if (returnValue) return returnValue;
-    }
-  },
-  { urls: ['https://www.youtube.com/*', 'https://m.youtube.com/*'] },
-  ['blocking', 'requestBody'],
-);
+// Blocking web requests to capture navigation attempts.
+// Manifest V3 in Chrome does not allow blocking webRequest (and extension service
+// workers have no access to it), so the Chrome build relies on the static
+// declarativeNetRequest rules in rules.json for top-level navigations instead.
+if (isFirefox) {
+  ext.webRequest.onBeforeRequest.addListener(
+    details => {
+      if (details.method === 'GET') {
+        const returnValue = matchGetUrl(details.url);
+        if (returnValue) return returnValue;
+      }
+    },
+    { urls: ['https://www.youtube.com/*', 'https://m.youtube.com/*'] },
+    ['blocking', 'requestBody'],
+  );
+}
 
-// Tab update listener
+// Tab update listener, also covers in-page (SPA) navigations, which never reach
+// the network layer and therefore cannot be handled by declarativeNetRequest.
 ext.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (!changeInfo.url) {
     return;

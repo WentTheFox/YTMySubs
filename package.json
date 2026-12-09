@@ -1,9 +1,13 @@
 {
   "name": "ytmysubs",
-  "version": "1.0.0",
+  "version": "1.1.2",
   "description": "Replace YouTube's Home with Subscriptions",
   "author": "WentTheFox <mail@went.tf> (https://went.tf)",
   "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node --test scripts/test.mjs"
+  },
   "devDependencies": {
     "@types/firefox-webext-browser": "^120.0.0"
   }

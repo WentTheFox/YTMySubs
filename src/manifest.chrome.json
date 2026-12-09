@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "permissions": [
+    "tabs",
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "https://*.youtube.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "redirect-home",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  }
+}
