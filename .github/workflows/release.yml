@@ -1,0 +1,109 @@
+name: Release
+
+# A release is cut by pushing a version tag (v1.1.2), so the tag, the manifest
+# version and the artifacts always describe the same commit. The workflow builds
+# and verifies both store packages, then creates and publishes the GitHub
+# release with the archives and checksums attached.
+#
+# Release immutability is enabled on this repository: once the release is
+# published its tag and assets are frozen, which is why the release is created
+# with every asset already in place and nothing is edited afterwards.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to publish (for example v1.1.2)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Checkout the tagged commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Verify the tag matches the manifest version
+        run: |
+          version=$(node -p "require('./src/manifest.base.json').version")
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match the extension version v$version in src/manifest.base.json"
+            exit 1
+          fi
+
+      - name: Build and test store packages
+        run: npm test
+
+      - name: Show checksums
+        run: cat dist/SHA256SUMS.txt
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store-packages-${{ inputs.tag || github.ref_name }}
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 90
+
+      # Publication is the point of no return: the release and all of its assets
+      # are created in one API call, because an immutable release cannot be
+      # amended afterwards.
+      - name: Create and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::error::Release $TAG already exists. Releases are immutable, so bump the version and tag a new release instead."
+            exit 1
+          fi
+          gh release create "$TAG" \
+            dist/ytmysubs-*.zip \
+            dist/SHA256SUMS.txt \
+            --title "$TAG" \
+            --generate-notes \
+            --verify-tag \
+            --latest
+
+      - name: Release summary
+        if: always()
+        run: |
+          {
+            echo "## Store packages for ${TAG}"
+            echo
+            echo "| Browser | File | Size |"
+            echo "| --- | --- | --- |"
+            for zip in dist/*.zip; do
+              [ -f "$zip" ] || continue
+              name="$(basename "$zip")"
+              size="$(du -h "$zip" | cut -f1)"
+              if [ "${name%-chrome.zip}" != "$name" ]; then
+                browser="Chrome Web Store (Manifest V3)"
+              else
+                browser="Firefox Add-ons (Manifest V2)"
+              fi
+              echo "| $browser | \`$name\` | $size |"
+            done
+            echo
+            echo "Upload the Chrome build to the Chrome Web Store and the Firefox build to addons.mozilla.org."
+          } >> "$GITHUB_STEP_SUMMARY"
